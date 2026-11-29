@@ -19,6 +19,14 @@ npm install
 LEAFBOOK_ROOT=examples/starter npm run dev
 ```
 
+In Windows PowerShell, set the variable first:
+
+```powershell
+npm install
+$env:LEAFBOOK_ROOT = "examples/starter"
+npm run dev
+```
+
 Open [Welcome](http://127.0.0.1:3000/Welcome). The starter includes a nested tab,
 an archive, a footnote, and a local image.
 
