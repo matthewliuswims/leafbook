@@ -1,4 +1,5 @@
 import { once } from "node:events";
+import { existsSync } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
@@ -154,9 +155,11 @@ export async function serve(config, directory, port, dev) {
   console.log(`Leafbook is ready at http://${host}:${port}`);
 
   let closing = false;
+  let stopTimer;
   const close = async () => {
     if (closing) return;
     closing = true;
+    clearInterval(stopTimer);
     server.close();
     server.closeAllConnections();
     await app.close();
@@ -164,4 +167,12 @@ export async function serve(config, directory, port, dev) {
   };
   process.on("SIGINT", close);
   process.on("SIGTERM", close);
+  // On Windows, sending SIGTERM terminates Node without running its handlers.
+  const stopFile = dev && process.env.LEAFBOOK_PREVIEW_STOP_FILE;
+  if (stopFile) {
+    stopTimer = setInterval(() => {
+      if (existsSync(stopFile)) void close();
+    }, 100);
+    stopTimer.unref();
+  }
 }

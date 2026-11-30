@@ -7,7 +7,7 @@ import {
 } from "../scripts/runtime.mjs";
 
 const usage =
-  "Usage: leafbook dev | build | start | preview | daemon install|refresh|stop | worktree [name] | check [folder] [--staged | --rev <commit>]";
+  "Usage: leafbook dev | build | start | preview [stop] | daemon install|refresh|stop | worktree [name] | worktree remove <path> | check [folder] [--staged | --rev <commit>]";
 const [command, ...args] = process.argv.slice(2);
 
 async function main() {
@@ -45,6 +45,10 @@ async function main() {
     const { preview } = await import("../scripts/preview.mjs");
     return preview(config, port);
   }
+  if (command === "preview" && args.length === 1 && args[0] === "stop") {
+    const { stopPreview } = await import("../scripts/preview.mjs");
+    return stopPreview(config);
+  }
   if (
     command === "daemon" &&
     args.length === 1 &&
@@ -57,7 +61,11 @@ async function main() {
     const { check } = await import("../lib/check.mjs");
     return check(config, args);
   }
-  if (command === "worktree" && args.length <= 1) {
+  if (command === "worktree" && args.length === 2 && args[0] === "remove") {
+    const { removeWorktree } = await import("../scripts/git.mjs");
+    return removeWorktree(config, args[1]);
+  }
+  if (command === "worktree" && args.length <= 1 && args[0] !== "remove") {
     const { worktree } = await import("../scripts/git.mjs");
     return worktree(config, args);
   }

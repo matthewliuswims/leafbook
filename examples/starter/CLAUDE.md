@@ -13,5 +13,7 @@
   linked checkout with a draft PR. In that checkout, install dependencies and
   run `npx leafbook preview`. Share the page URL, for example
   `http://127.0.0.1:<port>/Field%20Notes`.
+- After merging, run `npx leafbook worktree remove <path>` from the main
+  checkout to stop the background preview and remove the linked checkout.
 - Before publishing anything from this repo, run `npx leafbook check` on
   it. List private names under `check` in `leafbook.config.json`.
