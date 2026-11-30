@@ -32,8 +32,16 @@ test(
   { skip: !hasBash && "bash is not available" },
   () => {
     const root = mkdtempSync(path.join(tmpdir(), "leafbook-worktree-"));
+    // Keep the developer's own git config out of the fixture.
+    const gitconfig = path.join(root, "gitconfig");
+    writeFileSync(gitconfig, "");
+    const env = {
+      ...process.env,
+      GIT_CONFIG_GLOBAL: gitconfig,
+      GIT_CONFIG_NOSYSTEM: "1",
+    };
     const git = (cwd, ...args) =>
-      execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+      execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
     try {
       const origin = path.join(root, "origin.git");
       const notes = path.join(root, "notes");
@@ -79,7 +87,7 @@ test(
         ],
         {
           encoding: "utf8",
-          env: { ...process.env, LEAFBOOK_ROOT: notes },
+          env: { ...env, LEAFBOOK_ROOT: notes },
         },
       );
       assert.equal(result.status, 0, result.stderr);
