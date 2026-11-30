@@ -1,0 +1,13 @@
+# Check out text files with LF on every platform, so Prettier and shell hooks
+# work on Windows even when Git is set to core.autocrlf=true.
+* text=auto eol=lf
+
+# Never convert line endings in binary files.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
