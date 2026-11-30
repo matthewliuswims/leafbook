@@ -54,9 +54,10 @@ package manifest and lockfile. Add `.leafbook/` to the notes repo's
   needed. A primary checkout uses its daemon when available. Linked worktrees
   choose a port from their configured range and reuse their own server.
 - `npx leafbook worktree my-task` creates a sibling worktree from `origin/main`,
+  runs `npm install` there so your commit and push hooks can find Leafbook,
   pushes the new branch, and opens a draft PR. This needs an authenticated
   GitHub CLI and a GitHub remote named `origin`. In the worktree, run
-  `npm install` and `npx leafbook preview`.
+  `npx leafbook preview`.
 
 The CLI stages Leafbook's app code and links its installed dependencies into
 `.leafbook/` under the notes root. Next.js writes its build files in that
