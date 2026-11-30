@@ -17,6 +17,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { hash } from "../lib/config.mjs";
+import { stopPreview } from "../scripts/preview.mjs";
 
 const cli = fileURLToPath(new URL("../bin/leafbook.mjs", import.meta.url));
 
@@ -89,6 +90,20 @@ test("preview stop cleans its runtime before Git removes the worktree", async ()
     assert.deepEqual(readdirSync(output), [path.basename(unrelated)]);
     rmdirSync(unrelated);
     leafbook(worktree, "preview", "stop");
+
+    const legacy = createServer();
+    await new Promise((resolve) => legacy.listen(port, "127.0.0.1", resolve));
+    const log = path.join(output, `preview-${port}.log`);
+    writeFileSync(log, "");
+    try {
+      await assert.rejects(
+        stopPreview({ root: worktree }),
+        /Legacy preview port .* is in use/,
+      );
+    } finally {
+      await new Promise((resolve) => legacy.close(resolve));
+      rmSync(log);
+    }
 
     env.LEAFBOOK_PORT = String(port);
     leafbook(worktree, "preview");

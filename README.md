@@ -65,7 +65,9 @@ package manifest and lockfile. Add `.leafbook/` to the notes repo's
   `npx leafbook preview`.
 - After merging, run `npx leafbook worktree remove <path>` from a surviving
   checkout. It stops the linked checkout's previews before removing it with Git.
-  If Git refuses to remove a checkout with local edits, its previews stay stopped.
+  Stop any foreground servers first and check for ignored files you want to
+  keep. Git removes ignored files along with the checkout. If Git refuses to
+  remove a checkout with local edits, its background previews stay stopped.
 
 The CLI stages Leafbook's app code and links its installed dependencies into
 `.leafbook/` under the notes root. Next.js writes its build files in that

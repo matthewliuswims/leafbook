@@ -134,6 +134,22 @@ export async function stopPreview(config) {
     }
     rmSync(directory, { recursive: true, force: true, maxRetries: 5 });
   }
+
+  // Older previews have a port log but no shutdown marker or process record.
+  for (const entry of entries) {
+    const match = /^preview-(\d{1,5})\.log$/.exec(entry.name);
+    const port = Number(match?.[1]);
+    if (
+      entry.isFile() &&
+      port > 0 &&
+      port <= 65535 &&
+      !(await portIsFree(port))
+    ) {
+      throw new Error(
+        `Legacy preview port ${port} is in use. Stop that preview first.`,
+      );
+    }
+  }
 }
 
 export async function preview(config, override) {
