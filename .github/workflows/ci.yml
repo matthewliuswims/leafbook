@@ -71,3 +71,18 @@ jobs:
             echo "$code /$route"
             test "$code" = 200
           done
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test with macOS's built-in bash 3.2
+        run: |
+          export PATH="/bin:$PATH"
+          bash --version | head -1
+          npm test

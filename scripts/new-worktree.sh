@@ -19,10 +19,15 @@ fi
 
 git -C "$main_root" fetch -q origin main
 git -C "$main_root" worktree add -q -b "$slug" "$wt" origin/main
-echo "Worktree ready at $wt"
-git -C "$wt" commit --allow-empty -q -m "Bootstrap worktree $slug"
-git -C "$wt" push -q -u origin "$slug"
 cd "$wt"
+# Install before the first commit: a notes repo's commit and push hooks run
+# the locally installed leafbook, which a new worktree does not have yet.
+if [ -f package.json ]; then
+  npm install --no-audit --no-fund
+fi
+echo "Worktree ready at $wt"
+git commit --allow-empty -q -m "Bootstrap worktree $slug"
+git push -q -u origin "$slug"
 gh pr create --draft --base main --head "$slug" \
   --title "Worktree $slug" --body "Draft. Description to follow."
-printf 'From the worktree, run npm install and npx leafbook preview.\n'
+printf 'From the worktree, run npx leafbook preview.\n'
