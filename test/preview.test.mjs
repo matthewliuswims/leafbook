@@ -11,12 +11,13 @@ import {
   rmdirSync,
   writeFileSync,
 } from "node:fs";
-import { createServer } from "node:net";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { hash } from "../lib/config.mjs";
+import { hash, loadConfig } from "../lib/config.mjs";
+import { identity } from "../scripts/health.mjs";
 import { stopPreview } from "../scripts/preview.mjs";
 
 const cli = fileURLToPath(new URL("../bin/leafbook.mjs", import.meta.url));
@@ -91,15 +92,21 @@ test("preview stop cleans its runtime before Git removes the worktree", async ()
     rmdirSync(unrelated);
     leafbook(worktree, "preview", "stop");
 
-    const legacy = createServer();
+    let checkout = identity(loadConfig(worktree));
+    const legacy = createServer((_request, response) => {
+      response.setHeader("content-type", "application/json");
+      response.end(JSON.stringify({ leafbook: checkout, daemon: false }));
+    });
     await new Promise((resolve) => legacy.listen(port, "127.0.0.1", resolve));
     const log = path.join(output, `preview-${port}.log`);
     writeFileSync(log, "");
     try {
       await assert.rejects(
         stopPreview({ root: worktree }),
-        /Legacy preview port .* is in use/,
+        /A legacy preview is running on port/,
       );
+      checkout = identity(loadConfig(primary));
+      await stopPreview({ root: worktree });
     } finally {
       await new Promise((resolve) => legacy.close(resolve));
       rmSync(log);

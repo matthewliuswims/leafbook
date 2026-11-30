@@ -13,7 +13,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { hash } from "../lib/config.mjs";
+import { hash, loadConfig } from "../lib/config.mjs";
 import { checkoutKind } from "./git.mjs";
 import { portIsFree, readHealth, url } from "./health.mjs";
 import { cli, outputDirectory } from "./runtime.mjs";
@@ -139,14 +139,11 @@ export async function stopPreview(config) {
   for (const entry of entries) {
     const match = /^preview-(\d{1,5})\.log$/.exec(entry.name);
     const port = Number(match?.[1]);
-    if (
-      entry.isFile() &&
-      port > 0 &&
-      port <= 65535 &&
-      !(await portIsFree(port))
-    ) {
+    if (!entry.isFile() || !(port > 0 && port <= 65535)) continue;
+    const state = await readHealth(loadConfig(config.root), port);
+    if (state && !state.daemon) {
       throw new Error(
-        `Legacy preview port ${port} is in use. Stop that preview first.`,
+        `A legacy preview is running on port ${port}. Stop that preview first.`,
       );
     }
   }
