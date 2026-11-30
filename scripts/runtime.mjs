@@ -80,8 +80,16 @@ export function build(config) {
     );
     // Publish only a successful build. A running server keeps its snapshot.
     const pointer = path.join(directory, ".publish");
-    fs.symlinkSync(path.basename(directory), pointer);
-    fs.renameSync(pointer, path.join(output, "production"));
+    const production = path.join(output, "production");
+    if (process.platform === "win32") {
+      // Windows lets only admins create symlinks, and a rename cannot replace
+      // a link to a folder, so swap in a junction to the absolute path.
+      fs.symlinkSync(directory, pointer, "junction");
+      fs.rmSync(production, { force: true });
+    } else {
+      fs.symlinkSync(path.basename(directory), pointer);
+    }
+    fs.renameSync(pointer, production);
   } catch (error) {
     fs.rmSync(directory, { recursive: true, force: true });
     throw error;
