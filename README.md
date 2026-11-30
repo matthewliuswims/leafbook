@@ -19,10 +19,9 @@ npm install
 LEAFBOOK_ROOT=examples/starter npm run dev
 ```
 
-In Windows PowerShell, set the variable first:
+In Windows PowerShell, replace the second command with:
 
 ```powershell
-npm install
 $env:LEAFBOOK_ROOT = "examples/starter"
 npm run dev
 ```
